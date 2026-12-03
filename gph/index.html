@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mapeamento de Potenciais Humanos - GPH</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="Sortable.min.js"></script>
+<script src="report.js"></script>
+<style>
+:root{--accent:#0F52A0;--accent-weak:rgba(15,82,160,.12);--accent-bd:rgba(15,82,160,.45);
+--red:#C8102E;--red-weak:rgba(200,16,46,.10);--green:#16a34a;--green-weak:rgba(22,163,74,.10);
+--bg:#f6f7fb;--card:#fff;--bd:#e7e7e7;--text:#15171c;--muted:#6a7180;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 10px 28px rgba(0,0,0,.06);margin-bottom:14px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px}
+.logo{text-align:center;margin-bottom:14px}
+.logo img{height:46px;width:auto}
+#scCad h1,#scCad .sub{text-align:center}
+label.fld{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=email]{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;font-size:16px;outline:none}
+input.bad{border-color:#e4572e;background:#fff7f5}
+.err{color:#e4572e;font-size:13px;margin-top:4px;display:none}
+.step{margin:4px 0 10px;color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.bar{height:8px;background:#ececf1;border-radius:99px;overflow:hidden;margin-top:8px}
+.fill{height:100%;background:var(--accent);width:0;transition:width .3s}
+.q{margin:0 0 18px}
+.qt{font-weight:700;font-size:18px;margin:10px 0 4px}
+.instr{font-size:13px;color:var(--muted);margin-bottom:12px}
+.ends-top{font-size:12px;font-weight:700;margin:2px 2px 9px}
+.ends-bot{font-size:12px;font-weight:700;margin:10px 2px 2px;text-align:left}
+.mais,.menos{color:var(--muted)}
+#sortlist{list-style:none;margin:0;padding:0;touch-action:pan-y}
+.sortrow{display:flex;align-items:stretch;gap:9px;margin:7px 0}
+.posnum{flex:0 0 34px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-weight:800;font-size:13px;background:#eef1f6;color:var(--muted);border:1.5px solid var(--bd)}
+.optcard{flex:1;border:1.5px solid var(--bd);border-radius:13px;padding:11px 13px;background:#fff;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:grab;user-select:none}
+.optcard b{color:var(--text)}
+.grip{flex:0 0 auto;display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:9px;color:#b4bcc9;font-size:14px;line-height:1;transition:.12s}
+.optcard:hover .grip{background:#2b3245;color:#e8ecf3}
+.row-chosen .grip{background:#2b3245;color:#e8ecf3}
+.row-ghost .optcard{opacity:.35;background:var(--accent-weak);border-style:dashed}
+.row-chosen .optcard{box-shadow:0 8px 20px rgba(0,0,0,.14);cursor:grabbing}
+.actions{display:flex;gap:10px;margin-top:14px}
+.btn{padding:14px;border:0;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer}
+.btn-p{background:var(--accent);color:#fff;flex:1}.btn-p:disabled{opacity:.4;cursor:not-allowed}
+.btn-o{background:#fff;border:1.5px solid var(--bd)}
+.opt{display:block;border:1.5px solid var(--bd);border-radius:14px;padding:13px 14px;margin:8px 0;cursor:pointer;font-size:15px;transition:.12s}
+.opt:hover{border-color:var(--accent-bd)}
+.hide{display:none}
+.tophead{text-align:center}
+.tri{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.tag{border:1.5px solid var(--bd);border-radius:12px;padding:10px 12px;flex:1;min-width:150px}
+.tag .r{font-size:12px;color:var(--muted);font-weight:700}.tag .nm{font-weight:800;margin:2px 0}.tag .sc{font-size:12px;color:var(--muted)}
+.tag.p1{border-color:var(--red);background:var(--red-weak)}
+.barrow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.barrow .lb{width:150px;flex:none}.barrow .track{flex:1;height:10px;background:#ececf1;border-radius:99px;overflow:hidden}
+.barrow .v{height:100%;background:var(--accent)}.barrow .pc{width:30px;text-align:right;color:var(--muted)}
+.sec{margin-top:16px}.sec h3{font-size:15px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 8px}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.camadas{display:grid;gap:8px;margin-top:6px}
+.cam{border:1.5px solid var(--bd);border-radius:12px;padding:12px}
+.cam .k{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);font-weight:800}
+.cam .v{font-size:15px;margin-top:2px}
+.pill{display:inline-block;background:var(--red-weak);color:var(--red);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;margin-top:6px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.banner{background:#f0fbf3;border:1px solid #bfe6cc;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="scCad" class="card">
+    <div class="logo"><img src="logo-atrius.png" alt="Atrius"></div>
+    <h1>Mapeamento de Potenciais Humanos - GPH</h1>
+    <p class="sub" style="text-align:left">Em cada pergunta você verá uma situação e 9 frases.<br>Segure e arraste para ordenar: a que mais se parece com você em cima, a que menos embaixo.<br>Seja o mais verdadeiro(a) possível, não existe resposta errada.</p>
+    <div id="oi" class="sub" style="margin-top:12px;font-weight:700;color:var(--text)"></div>
+    <div class="actions" style="margin-top:16px"><button class="btn btn-o" onclick="location.href='../'">Voltar</button><button class="btn btn-p" id="btnStart">Iniciar teste</button></div>
+  </section>
+
+  <section id="scQ" class="card hide">
+    <div class="step" id="passo"></div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="qt" id="qtit"></div>
+    <div class="instr">Segura e arrasta cada frase pra ordenar as frases. Em cima, mais parecido contigo, em baixo menos parecido</div>
+    <div class="ends-top"><span class="mais">⬆ Mais parecido comigo</span></div>
+    <ul id="sortlist"></ul>
+    <div class="ends-bot"><span class="menos">⬇ Menos parecido comigo</span></div>
+    <div class="actions">
+      <button class="btn btn-o" id="btnBack">Voltar</button>
+      <button class="btn btn-p" id="btnNext">Continuar</button>
+    </div>
+  </section>
+
+  <section id="scT" class="card hide">
+    <div class="step">Quase lá</div>
+    <h2 style="margin-top:12px">Qual combina mais contigo?</h2>
+    <div id="teimaBox" style="margin-top:14px"></div>
+  </section>
+
+  <section id="scRes" class="card hide"></section>
+</div>
+
+<script>
+/* ===== Banco oficial (método GDE): 12 perguntas, 9 opções (1 por tipo).
+   Cada pergunta valida: contém exatamente os 9 tipos, sem repetir. ===== */
+const PERG=[
+{p:"Eu sou...",o:[[6,"Leal: sou confiável e comprometido."],[3,"Realizador: sou movido por metas e resultado."],[1,"Correto: gosto do certo e do bem feito."],[2,"Prestativo: ajudo e me envolvo com pessoas."],[8,"Direto: sou firme e sem rodeios."],[5,"Analítico: penso antes e observo."],[7,"Entusiasmado: sou leve e cheio de ideias."],[4,"Autêntico: sou verdadeiro e sensível."],[9,"Pacificador: sou calmo e conciliador."]]},
+{p:"Dizem que às vezes eu sou…",o:[[9,"Passivo: demoro e evito me posicionar."],[5,"Distante: pareço frio e sem emoção."],[1,"Rígido: aponto demais as falhas e cobro padrão."],[6,"Ansioso: desconfio e antecipo riscos."],[2,"Invasivo: preciso de atenção e aprovação."],[7,"Disperso: mudo de direção e perco foco."],[3,"Vaidoso: foco na imagem e competição."],[4,"Dramático: oscilo e reclamo com facilidade."],[8,"Mandão: ajo no impulso e controlo."]]},
+{p:"Me realizo quando…",o:[[1,"Ordem: tudo está em seu lugar certo."],[7,"Liberdade: tenho variedade e movimento."],[2,"Ajuda: eu realmente ajudo alguém."],[4,"Autenticidade: posso ser eu mesmo."],[3,"Resultado: entrego e sou reconhecido."],[8,"Comando: decido e assumo a liderança."],[5,"Lógica: entendo as coisas com clareza."],[9,"Paz: o ambiente está tranquilo."],[6,"Segurança: sinto controle e estabilidade."]]},
+{p:"Eu me incomodo quando…",o:[[1,"Erro: vejo “jeitinho”, improviso e falta de padrão."],[6,"Instabilidade: mudam planos em cima da hora, sem segurança."],[8,"Fraqueza: há vitimização, enrolação e fuga de responsabilidade."],[3,"Ineficácia: faço e não vejo resultado ou visibilidade."],[7,"Controle: tudo é repetitivo e me prende."],[9,"Pressão: exigem resposta rápida, confronto e decisão."],[4,"Superficialidade: tudo vira “mais do mesmo”, sem propósito."],[5,"Invasão: invadem meu espaço e pedem exposição emocional."],[2,"Frieza: sou ignorado e não sou valorizado."]]},
+{p:"Na adolescência e início da juventude, eu era…",o:[[7,"Brincalhão: inventava coisas e vivia intensamente."],[5,"Reservado: aprendia sozinho e evitava exposição."],[4,"Diferente: era introvertido e buscava o que a maioria nem entendia."],[1,"Certinho: fazia tudo como mandava."],[6,"Cuidadoso: seguia quem confiava e buscava estabilidade."],[2,"Querido: ajudava e tinha muitos amigos."],[9,"Agradável: evitava briga e tentava agradar."],[8,"Confrontador: liderava e não aceitava controle."],[3,"Competitivo: queria me destacar e vencer."]]},
+{p:"Me considero alguém…",o:[[1,"Disciplinado: sou constante e organizado."],[2,"Carismático: tenho calor humano e presença."],[7,"Versátil: me adapto e improviso."],[9,"Sereno: sou estável e paciente."],[3,"Ambicioso: gosto de avançar e vencer."],[4,"Intuitivo: sou diferente e profundo."],[5,"Racional: sou lógico e objetivo."],[8,"Assertivo: resolvo na hora."],[6,"Prevenido: sou preparado e cuidadoso."]]},
+{p:"Quando estou sob tensão, eu fico…",o:[[7,"Retraído: disperso, sumo e silencio para pensar."],[5,"Fechado: isolado, calculista e vingativo."],[8,"Teimoso: rígido, exigente e controlador."],[2,"Reativo: ressentido, mandão e cobrando atenção."],[4,"Melancólico: sarcástico, me isolo e fico crítico."],[6,"Hipervigilante: desconfiado, controlador e alerta."],[3,"Cobrador: apático, mas exigindo performance."],[1,"Julgador: crítico, impaciente e irritável."],[9,"Evasivo: ao invés de enfrentar, foco no que já deu certo."]]},
+{p:"Quando me elogiam, dizem que eu sou…",o:[[1,"Preciso: faço com capricho e atenção aos detalhes."],[7,"Divertido: animo qualquer ambiente."],[5,"Inteligente: entendo tudo com facilidade."],[3,"Ágil: entrego e resolvo rápido."],[9,"Calmante: acalmo o clima só de chegar."],[8,"Imponente: imponho respeito naturalmente."],[6,"Conservador: passo segurança e consistência."],[2,"Generoso: estou sempre ajudando alguém."],[4,"Original: tenho um jeito único."]]},
+{p:"Meu corpo tende a ser…",o:[[2,"Acolhedor: corpo arredondado e sorriso fácil."],[7,"Gestual: energia espalhada e muita movimentação."],[8,"Expansivo: presença forte e dominante."],[5,"Contido: poucos gestos e postura discreta."],[6,"Tenso: corpo alerta e ansioso, olhar tenso."],[1,"Reto: postura firme e movimentos contidos."],[9,"Suave: voz calma e corpo relaxado."],[4,"Expressivo: olhar profundo e presença intensa."],[3,"Ativo: postura confiante e gestos eficazes."]]},
+{p:"Numa decisão difícil, pesa mais…",o:[[2,"Empatia: como isso afeta as pessoas."],[9,"Harmonia: evitar conflito e manter paz."],[1,"Ética: responsabilidade acima de tudo."],[7,"Autonomia: leveza e novas possibilidades."],[4,"Sentido: fidelidade a mim mesmo."],[8,"Autoridade: força, comando e independência."],[5,"Estratégia: o mais seguro e bem pensado."],[3,"Performance: o caminho mais rápido para vencer."],[6,"Previsibilidade: reduzir risco e garantir estabilidade."]]},
+{p:"Meu maior medo é…",o:[[2,"Rejeição: não ser valorizado."],[9,"Conflito: gerar problemas e discussões."],[8,"Impotência: perder o poder de decidir."],[7,"Aprisionamento: não ter liberdade."],[1,"Errar: sentir que não me esforcei."],[4,"Mediocridade: não ter diferencial."],[5,"Invasão: perder autonomia e privacidade."],[3,"Fracassar: trabalhar e não ter resultado."],[6,"Insegurança: não ter estabilidade e confiança."]]},
+{p:"Dizem que eu sou…",o:[[8,"Direto ao ponto: assumo e resolvo na hora."],[4,"Visionário: vejo o que ninguém vê."],[5,"Racional: penso com clareza."],[9,"Mediador: uno as pessoas e evito conflitos."],[2,"Afetuoso: cuido e me importo."],[7,"Espontâneo: sou leve e fácil de conviver."],[3,"Objetivo: atinjo a meta."],[1,"Metódico: coloco tudo no lugar."],[6,"Precavido: sou prudente e atento."]]}
+];
+
+const TIPOS={
+1:{perfil:"Persistente",gph:"Disciplina",motivacao:"Fazer o certo",medo:"Errar",acao:"Corrigir",vicio:"Raiva",pot:"Organização, Precisão, Responsabilidade",
+ forcas:["Termina o que começa","Organiza processos confusos","Entrega com qualidade e no prazo"],
+ melhorar:["Resiste a mudar o método depois de definido","Desconforto com o improviso","Cobra dos outros o padrão que cobra de si"],
+ rende:["Conferir antes de sair","Organizar processo que se repete","Controlar prazo e pendência"],
+ desgasta:["Tarefa sem critério de conclusão","Cada um trabalhando de um jeito","Mudança de última hora sem explicação"],
+ convOk:"Dizer o que precisa, de que forma e até quando.",convTrava:"Mudar o combinado sem explicar o motivo.",
+ mov:"Combine o que significa concluído antes de começar. Boa parte do retrabalho nasce da falta desse acordo."},
+2:{perfil:"Confiante",gph:"Autoconfiança",motivacao:"Ser amado",medo:"Ser ignorado",acao:"Agradar",vicio:"Orgulho",pot:"Comunicação, Empatia, Acolhimento",
+ forcas:["Cria vínculo rápido com qualquer pessoa","Percebe o que o colega não verbaliza","Melhora o clima da equipe"],
+ melhorar:["Dificuldade em dizer não","Assume demais pra não decepcionar","Precisa de aprovação pra se sentir bem"],
+ rende:["Atender cliente e público","Treinar e integrar quem chegou","Resolver atrito entre colegas"],
+ desgasta:["Trabalho sem contato com pessoas","Ambiente frio ou muito competitivo","Ser ignorado na decisão"],
+ convOk:"Reconhecer em público e corrigir em particular.",convTrava:"Crítica seca e direta, sem passar pelo vínculo antes.",
+ mov:"Confere a tua agenda antes de aceitar. Tu diz sim rápido demais e sente o custo só depois. Nem todo pedido é teu pra resolver."},
+3:{perfil:"Realizador",gph:"Desempenho",motivacao:"Ser admirado",medo:"Fracassar",acao:"Realizar",vicio:"Vaidade",pot:"Foco em meta, Eficiência, Agilidade",
+ forcas:["Transforma meta em ação rapidamente","Mantém o foco no que gera resultado","Contagia a equipe com energia"],
+ melhorar:["Atropela o processo pra ganhar tempo","Dificuldade em desacelerar","Impaciência com ritmo diferente"],
+ rende:["Assumir meta com prazo","Negociar e vender","Destravar entrega atrasada"],
+ desgasta:["Meta indefinida ou que muda sempre","Processo lento e burocrático","Reunião longa sem decisão"],
+ convOk:"Falar de resultado, prazo e ganho, com tom ágil e objetivo.",convTrava:"Explicação longa antes de chegar ao ponto.",
+ mov:"Combina o ritmo com quem depende de ti. O que pra ti é agilidade, pro colega pode ser atropelo. E o teu valor não é a tua última entrega."},
+4:{perfil:"Original",gph:"Autenticidade",motivacao:"Ser original",medo:"Ser comum",acao:"Fazer diferente",vicio:"Inveja",pot:"Criatividade, Originalidade, Sensibilidade",
+ forcas:["Cria solução fora do caminho óbvio","Percebe o que ninguém está dizendo","Dá acabamento e cuidado ao que entrega"],
+ melhorar:["Oscila conforme o estado do dia","Se compara e sai perdendo","Desliga da tarefa sem sentido"],
+ rende:["Criar algo do zero","Melhorar o que ficou sem identidade","Comunicar com a cara da empresa"],
+ desgasta:["Tarefa repetitiva e sem propósito","Ser tratado como mais um","Ambiente superficial ou artificial"],
+ convOk:"Valorizar a visão dele e explicar o propósito antes da tarefa.",convTrava:"Comparar o desempenho dele com o de outra pessoa.",
+ mov:"Nem toda tarefa vai ter sentido, e tudo bem. Acha o sentido no conjunto, e combina prazo mesmo sem estar inspirado."},
+5:{perfil:"Planejador",gph:"Razão",motivacao:"Compreender",medo:"Ser impulsivo",acao:"Analisar",vicio:"Avareza",pot:"Análise, Raciocínio crítico, Especialização",
+ forcas:["Decide com fundamento, não por impulso","Enxerga o risco que os outros não viram","Domina o assunto com profundidade"],
+ melhorar:["Demora a decidir esperando mais dado","Fica distante e parece desinteressado","Explica demais quando bastava responder"],
+ rende:["Levantar informação antes da decisão","Analisar problema que se repete","Planejar e dimensionar"],
+ desgasta:["Decidir sem informação suficiente","Interrupção constante na concentração","Pressão emocional pra acelerar"],
+ convOk:"Trazer dado e respeitar o tempo de análise dele.",convTrava:"Cobrar decisão na hora e interromper a concentração.",
+ mov:"Defina o ponto em que a informação já basta. E responda antes de explicar: comece pela conclusão."},
+6:{perfil:"Prudente",gph:"Prudência",motivacao:"Ter segurança",medo:"Ser traído",acao:"Seguir a regra",vicio:"Medo",pot:"Cautela, Prevenção, Lealdade, Comprometimento",
+ forcas:["Antecipa o problema antes de aparecer","Sustenta o combinado sob pressão","Cria estabilidade pro time trabalhar"],
+ melhorar:["Adia a decisão buscando mais garantia","Vê ameaça onde ainda não há","Resiste à mudança antes de avaliar"],
+ rende:["Prever o que pode dar errado","Cuidar do que não pode falhar","Conferir prazo, garantia e cláusula"],
+ desgasta:["Mudança repentina sem aviso","Liderança incoerente ou imprevisível","Decidir sozinho e no escuro"],
+ convOk:"Trazer clareza, cumprir o combinado e responder aos questionamentos dele.",convTrava:"Mudar o combinado sem avisar e minimizar o alerta dele.",
+ mov:"Defina o limite da checagem. Depois de duas conferidas, o risco que resta é o risco normal. Confia mais no teu julgamento."},
+7:{perfil:"Otimista",gph:"Entusiasmo",motivacao:"Liberdade",medo:"Sentir-se preso",acao:"Mudar o foco",vicio:"Gula",pot:"Energia, Flexibilidade, Improvisação",
+ forcas:["Retoma o que estava parado","Melhora o clima no momento tenso","Constrói alternativa quando o plano falha"],
+ melhorar:["Inicia mais frentes do que conclui","Perde interesse quando vira rotina","Dispersa entre várias frentes"],
+ rende:["Resolver o imprevisto","Iniciar projeto novo","Conduzir várias frentes ao mesmo tempo"],
+ desgasta:["Tarefa repetitiva e sem variação","Controle excessivo sobre o método","Ambiente tenso e sem convivência"],
+ convOk:"Apresentar o desafio como oportunidade e dar espaço pra ele propor o caminho.",convTrava:"Engessar o método e abrir listando tudo que pode dar errado.",
+ mov:"Termina antes de começar outra. O teu problema raramente é capacidade, é acúmulo de coisa inacabada. Anota o que assumiu."},
+8:{perfil:"Dominante",gph:"Comando",motivacao:"Dominar",medo:"Ser subjugado",acao:"Confrontar",vicio:"Luxúria (excesso)",pot:"Assertividade, Liderança, Decisão rápida",
+ forcas:["Assume a frente antes de pedirem","Decide sob pressão sem travar","Protege a equipe da pressão externa"],
+ melhorar:["Centraliza a decisão","O tom objetivo soa como confronto","Faz sozinho em vez de dividir"],
+ rende:["Assumir projeto travado","Conduzir negociação difícil","Decidir em cenário incerto"],
+ desgasta:["Falta de autonomia","Pedir aprovação pra cada passo","Rodeio e falta de posição"],
+ convOk:"Ser firme e objetivo, e dar espaço pra ele decidir.",convTrava:"Dar ordem sem explicar o objetivo e corrigir na frente da equipe.",
+ mov:"Pergunta antes de decidir. Tu acerta muito e mesmo assim perde adesão por não ter consultado. Dividir sai mais barato no mês seguinte."},
+9:{perfil:"Harmonizador",gph:"Mediação",motivacao:"Harmonizar",medo:"Conflito",acao:"Apaziguar",vicio:"Preguiça",pot:"Diplomacia, Conciliação, Paciência, Escuta",
+ forcas:["Aproxima pessoas que não se entendem","Escuta sem julgar e sem interromper","Estabiliza o clima no momento tenso"],
+ melhorar:["Adia a decisão pra não desagradar","Não diz o que pensa pra evitar atrito","Cede demais e depois se ressente"],
+ rende:["Mediar conflito","Ouvir o que ninguém está dizendo","Trabalhar em conjunto"],
+ desgasta:["Clima de briga aberta","Ter que escolher um lado","Pressão pra decidir rápido"],
+ convOk:"Tom calmo, convidar a participar e valorizar a contribuição dele.",convTrava:"Pressionar por resposta imediata e cobrar em tom agressivo.",
+ mov:"Diz o que tu pensa na hora. Guardar pra não gerar atrito acumula ressentimento. Quase sempre o outro nem registra o atrito que tu temeu."}
+};
+const FORCA={1:"Manutenção",2:"Manutenção",6:"Manutenção",3:"Transição",5:"Transição",9:"Transição",4:"Transformação",7:"Transformação",8:"Transformação"};
+const DESEMPATE=[3,6,9,1,4,7,2,5,8];
+
+let lead={},qi=0,ans={},sortable=null;
+const $=id=>document.getElementById(id);
+const PERFIS_LS='atrius_perfis';
+(function(){try{const st=JSON.parse(localStorage.getItem(PERFIS_LS)||'{}');
+ if(!st.lead||!st.lead.nome){location.href='../';return;}
+ lead={nome:st.lead.nome,sobrenome:st.lead.sobrenome||'',nome_completo:(st.lead.nome+' '+(st.lead.sobrenome||'')).trim(),email:st.lead.email,telefone:st.lead.telefone};
+}catch(e){location.href='../';}})();
+window.addEventListener('DOMContentLoaded',()=>{if($('oi')&&lead.nome)$('oi').textContent='Olá, '+lead.nome+'!';});
+$('btnStart').addEventListener('click',()=>{
+ $('scCad').classList.add('hide');$('scQ').classList.remove('hide');renderPergunta();scroll(0,0);
+});
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renumerar(){
+ [...$('sortlist').children].forEach((row,idx)=>{
+  row.classList.toggle('pos1',idx===0);
+  row.classList.toggle('pos9',idx===8);
+  row.querySelector('.posnum').textContent=(idx+1)+'º';
+ });
+}
+function renderPergunta(){
+ const q=PERG[qi];
+ $('passo').textContent=`Pergunta ${qi+1} de ${PERG.length}`;
+ $('fill').style.width=(qi/PERG.length*100)+'%';
+ $('qtit').textContent=q.p;
+ $('btnBack').style.visibility=qi===0?'hidden':'visible';
+ $('btnNext').textContent=qi===PERG.length-1?'Ver resultado':'Continuar';
+ // ordem: a já respondida, ou embaralhada na 1ª vez
+ const ordem=ans[qi]?ans[qi].slice():shuffle(q.o.map(o=>o[0]));
+ const txt={};q.o.forEach(o=>txt[o[0]]=o[1]);
+ let h='';
+ ordem.forEach(t=>{
+  const [lbl,...rest]=txt[t].split(':');
+  const desc=rest.join(':').trim();
+  h+=`<li class="sortrow" data-t="${t}"><span class="posnum"></span><div class="optcard"><span class="otxt"><b>${lbl}:</b> ${desc}</span><span class="grip" aria-hidden="true">↑ ↓</span></div></li>`;
+ });
+ $('sortlist').innerHTML=h;
+ renumerar();
+ if(sortable)sortable.destroy();
+ sortable=Sortable.create($('sortlist'),{animation:160,delay:120,delayOnTouchOnly:true,
+  ghostClass:'row-ghost',chosenClass:'row-chosen',onSort:renumerar,onChange:renumerar});
+ scroll(0,0);
+}
+function salvarOrdem(){ans[qi]=[...$('sortlist').children].map(r=>+r.dataset.t);}
+$('btnBack').addEventListener('click',()=>{salvarOrdem();if(qi>0){qi--;renderPergunta();}});
+$('btnNext').addEventListener('click',()=>{
+ salvarOrdem();
+ if(qi<PERG.length-1){qi++;renderPergunta();}
+ else{ if(sortable)sortable.destroy(); finalizarTeste(); }
+});
+
+const DTEXT={
+ 1:"Só fico tranquilo(a) quando está tudo no padrão e terminado do jeito certo.",
+ 2:"Me ligo nas pessoas e gosto de ser reconhecido(a) por ajudar e estar junto.",
+ 3:"Foco no resultado e na meta; quero entregar e ser reconhecido(a) pelo que faço.",
+ 4:"Preciso fazer do meu jeito, com propósito; não gosto de ser mais um(a).",
+ 5:"Primeiro entendo a fundo e junto informação antes de agir.",
+ 6:"Penso no que pode dar errado e garanto a segurança antes de seguir.",
+ 7:"Gosto de novidade, movimento e tocar várias coisas ao mesmo tempo.",
+ 8:"Assumo a frente, decido rápido e não fujo de um confronto.",
+ 9:"Evito briga, escuto todo mundo e procuro manter a paz."
+};
+let SC=null, tb={}, askedPrincipal=0, teimaCount=0;
+
+function proximaTeima(){
+ if(teimaCount>=8) return null;
+ const o=Object.keys(SC).map(Number).sort((x,y)=>(SC[y]+tb[y])-(SC[x]+tb[x])||DESEMPATE.indexOf(x)-DESEMPATE.indexOf(y));
+ const d=(a,b)=>(SC[a]+tb[a])-(SC[b]+tb[b]);
+ if(d(o[0],o[1])<4 && askedPrincipal<2) return {a:o[0],b:o[1],tipo:'principal'};
+ if(d(o[1],o[2])<=1) return {a:o[1],b:o[2],tipo:'triade'};
+ if(d(o[2],o[3])<=1) return {a:o[2],b:o[3],tipo:'triade'};
+ return null;
+}
+function finalizarTeste(){
+ SC={};for(let t=1;t<=9;t++)SC[t]=0;
+ // pontuação por posição: topo (idx 0) = 9 pts ... base (idx 8) = 1 pt
+ PERG.forEach((q,ix)=>{const ord=ans[ix]||q.o.map(o=>o[0]);ord.forEach((t,idx)=>{SC[t]+=(9-idx);});});
+ tb={};for(let t=1;t<=9;t++)tb[t]=0;
+ askedPrincipal=0;teimaCount=0;
+ const m=proximaTeima();
+ if(m){ $('scQ').classList.add('hide'); $('scT').classList.remove('hide'); renderTeima(m); }
+ else{ mostrarResultadoFinal(); }
+}
+function renderTeima(m){
+ const opt=(t)=>`<label class="opt" data-t="${t}">${DTEXT[t]}</label>`;
+ $('teimaBox').innerHTML=`<div class="q">${opt(m.a)}${opt(m.b)}</div>`;
+ $('teimaBox').querySelectorAll('.opt').forEach(el=>el.addEventListener('click',()=>{
+  const w=+el.dataset.t;
+  if(m.tipo==='principal'){ tb[w]+=3; askedPrincipal++; } else { tb[w]+=2; }
+  teimaCount++;
+  const n=proximaTeima();
+  if(n){ renderTeima(n); } else { mostrarResultadoFinal(); }
+ }));
+ scroll(0,0);
+}
+function mostrarResultadoFinal(){
+ const scEff={};for(let t=1;t<=9;t++)scEff[t]=SC[t]+tb[t];
+ const ordem=Object.keys(scEff).map(Number).sort((x,y)=>scEff[y]-scEff[x]||DESEMPATE.indexOf(x)-DESEMPATE.indexOf(y));
+ const top3=ordem.slice(0,3);
+ $('scQ').classList.add('hide'); $('scT').classList.add('hide'); $('scRes').classList.remove('hide');
+ $('scRes').innerHTML='<div class="banner" id="mail"></div>'+buildReportBody(top3,scEff,'user')+
+  '<div class="actions"><button class="btn btn-o" id="btnMail">Reenviar meu resultado</button><button class="btn btn-p" onclick="location.href=\'../\'">Voltar ao início</button></div>';
+ $('btnMail').addEventListener('click',()=>enviarEmails(top3,scEff,true));
+ enviarEmails(top3,scEff);
+ try{const st=JSON.parse(localStorage.getItem(PERFIS_LS)||'{}');st.done=st.done||{};st.done.gph=true;localStorage.setItem(PERFIS_LS,JSON.stringify(st));}catch(e){}
+ scroll(0,0);
+}
+const EJS_SRV="service_676gehg",EJS_TPL="template_jkxxqz5",EJS_KEY="dMy7jYWSeALMDD7TI";
+const LIDER_EMAIL="juniorbernardi@atrius.ind.br";
+const AUTO_EMAIL=!/claude\.|claudeusercontent|anthropic/i.test(location.hostname);
+function enviarEmails(top3,sc,manual){
+ if(!manual&&!AUTO_EMAIL)return;
+ const bn=$('mail');if(bn){bn.style.display='block';bn.textContent='Enviando teu resultado...';}
+ const nome=lead.nome_completo;
+ const envios=[
+  {to:lead.email, assunto:'Teu Mapeamento GPH - '+nome, html:buildEmailHTML(top3,sc,'user')},
+  {to:LIDER_EMAIL, assunto:'Mapa GPH (lideranca) - '+nome, html:buildEmailHTML(top3,sc,'lider')}
+ ];
+ try{
+  emailjs.init(EJS_KEY);
+  Promise.all(envios.map(e=>emailjs.send(EJS_SRV,EJS_TPL,{
+    to_email:e.to, email:e.to, assunto:e.assunto, name:nome, nome_completo:nome,
+    telefone:lead.telefone, corpo_html:e.html
+  },EJS_KEY)))
+  .then(()=>{if(bn)bn.textContent='Resultado enviado. Obrigado!';})
+  .catch(err=>{if(bn)bn.textContent='Nao consegui enviar agora. Toque em "Reenviar meu resultado".';console.error(err);});
+ }catch(e){if(bn)bn.style.display='none';}
+}
+</script>
+</body>
+</html>

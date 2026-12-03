@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Avaliação de Perfil - Atrius</title>
+<style>
+:root{--accent:#0F52A0;--accent-weak:rgba(15,82,160,.10);--accent-bd:rgba(15,82,160,.45);
+--green:#16a34a;--green-weak:#eafaf0;--green-bd:#9ad8b4;
+--bg:#f6f7fb;--card:#fff;--bd:#e7e7e7;--text:#15171c;--muted:#6a7180;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+.wrap{max-width:640px;margin:0 auto;padding:22px 16px 44px}
+.card{background:var(--card);border-radius:18px;padding:24px 20px;box-shadow:0 10px 28px rgba(0,0,0,.06);margin-bottom:14px}
+.logo{text-align:center;margin-bottom:14px}.logo img{height:46px}
+h1{font-size:24px;margin:0 0 6px;text-align:center}
+.sub{color:var(--muted);font-size:14.5px;text-align:center}
+.hide{display:none}
+label.fld{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;font-size:16px;outline:none}
+input.bad{border-color:#e4572e;background:#fff7f5}
+.err{color:#e4572e;font-size:13px;margin-top:4px;display:none}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+.btn-p{background:var(--accent);color:#fff}
+.hello{font-size:15px;color:var(--muted);text-align:center;margin-bottom:4px}
+.steps{color:var(--muted);font-size:13px;text-align:center;margin-bottom:12px}
+.tcard{display:flex;align-items:center;gap:14px;border:1.5px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0;transition:.15s}
+.tcard.done{border-color:var(--green-bd);background:var(--green-weak)}
+.tnum{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:var(--accent-weak);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.tcard.done .tnum{background:#d7f2e1;color:var(--green)}
+.tbody{flex:1;min-width:0}
+.ttitle{font-weight:800;font-size:16px}
+.tdesc{color:var(--muted);font-size:13px;margin-top:2px}
+.tright{flex:0 0 auto;text-align:right}
+.pill{display:inline-block;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800}
+.pill.pend{background:#eef1f6;color:var(--muted)}
+.pill.ok{background:#d7f2e1;color:var(--green)}
+.tact{margin-top:8px}
+.tbtn{border:none;border-radius:11px;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+.thanks{text-align:center;margin-top:18px;padding:22px 16px;border:1.5px dashed var(--green-bd);border-radius:16px;background:var(--green-weak)}
+.thanks .big{font-size:22px;font-weight:800;color:var(--green)}
+.thanks p{color:#3a6b4e;font-size:14.5px;margin:8px 0 0}
+.barwrap{height:7px;background:#ececf1;border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.barwrap i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.mini{margin-top:16px;font-size:12px;color:#c3c8d0;text-align:center}
+.mini a{color:#c3c8d0;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="scCad" class="card hide">
+    <div class="logo"><img src="logo-atrius.png" alt="Atrius"></div>
+    <h1>Avaliação de Perfil</h1>
+    <p class="sub">Bem-vindo(a) à Atrius! São duas avaliações rápidas. Preencha seus dados uma vez e faça as duas no seu ritmo.</p>
+    <label class="fld">Nome</label><input id="nome" type="text" placeholder="Ex: João">
+    <div class="err" id="eNome">Preencha o nome.</div>
+    <label class="fld">Sobrenome</label><input id="sobrenome" type="text" placeholder="Ex: da Silva">
+    <div class="err" id="eSob">Preencha o sobrenome.</div>
+    <label class="fld">E-mail</label><input id="email" type="email" placeholder="ex: joao@email.com">
+    <div class="err" id="eMail">Coloque um e-mail válido.</div>
+    <label class="fld">Telefone (com DDD)</label><input id="tel" type="text" placeholder="(51) 99999-9999" maxlength="15">
+    <div class="err" id="eTel">Coloque o telefone com DDD.</div>
+    <button class="btn btn-p" id="btnEntrar" style="margin-top:18px">Continuar</button>
+  </section>
+
+  <section id="scHub" class="card hide">
+    <div class="logo"><img src="logo-atrius.png" alt="Atrius"></div>
+    <div class="hello" id="hello"></div>
+    <div class="steps" id="steps">Conclua as duas avaliações abaixo</div>
+    <div class="barwrap"><i id="bar"></i></div>
+    <div id="cards"></div>
+    <div id="thanks" class="thanks hide">
+      <div class="big">Muito obrigado! 🎉</div>
+      <p id="thanksTxt"></p>
+    </div>
+    <div class="mini"><a id="trocar">Não é você? Recomeçar</a></div>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const TESTES=[
+ {id:'disc', n:1, titulo:'Teste 1 · DISC', desc:'Perfil comportamental DISC. Leva uns 7 minutos.', url:'disc/'},
+ {id:'gph',  n:2, titulo:'Teste 2 · GPH', desc:'Mapeamento de Potenciais Humanos. Leva uns 7 minutos.', url:'gph/'}
+];
+const LS='atrius_perfis';
+function load(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}}
+function save(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+let st=load();st.done=st.done||{};
+
+function mkErr(inp,id,ok){inp.classList.toggle('bad',!ok);$(id).style.display=ok?'none':'block';return ok;}
+function vN(){return mkErr($('nome'),'eNome',$('nome').value.trim().length>=2);}
+function vS(){return mkErr($('sobrenome'),'eSob',$('sobrenome').value.trim().length>=2);}
+function vM(){return mkErr($('email'),'eMail',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim()));}
+function vT(){const d=$('tel').value.replace(/\D/g,'');return mkErr($('tel'),'eTel',d.length===10||d.length===11);}
+$('tel').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,11);
+ if(v.length>6)v=`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;else if(v.length>2)v=`(${v.slice(0,2)}) ${v.slice(2)}`;else if(v.length>0)v=`(${v}`;e.target.value=v;});
+
+$('btnEntrar').addEventListener('click',()=>{
+ if(![vN(),vS(),vM(),vT()].every(Boolean))return;
+ st.lead={nome:$('nome').value.trim(),sobrenome:$('sobrenome').value.trim(),email:$('email').value.trim(),telefone:$('tel').value.trim()};
+ save(st);
+ $('scCad').classList.add('hide');$('scHub').classList.remove('hide');renderHub();scroll(0,0);
+});
+
+function renderHub(){
+ $('hello').textContent='Olá, '+st.lead.nome+'!';
+ const feitos=TESTES.filter(t=>st.done[t.id]).length;
+ $('bar').style.width=(feitos/TESTES.length*100)+'%';
+ $('cards').innerHTML=TESTES.map(t=>{
+  const ok=!!st.done[t.id];
+  return `<div class="tcard ${ok?'done':''}">
+    <div class="tnum">${ok?'✓':t.n}</div>
+    <div class="tbody">
+      <div class="ttitle">${t.titulo}</div>
+      <div class="tdesc">${t.desc}</div>
+      <div class="tact">${ok?'':`<button class="tbtn" data-t="${t.id}">Fazer teste</button>`}</div>
+    </div>
+    <div class="tright"><span class="pill ${ok?'ok':'pend'}">${ok?'Concluído':'Pendente'}</span></div>
+  </div>`;
+ }).join('');
+ $('cards').querySelectorAll('.tbtn').forEach(b=>b.addEventListener('click',()=>{
+  const t=TESTES.find(x=>x.id===b.dataset.t);location.href=t.url;
+ }));
+ const todos=TESTES.every(t=>st.done[t.id]);
+ $('thanks').classList.toggle('hide',!todos);
+ if(todos){$('thanksTxt').textContent=st.lead.nome+', você concluiu as duas avaliações. Está tudo certo, obrigado pela participação! Em breve a gente conversa sobre o seu perfil.';$('steps').textContent='Tudo concluído';}
+}
+$('trocar').addEventListener('click',()=>{if(confirm('Recomeçar e apagar os dados preenchidos?')){localStorage.removeItem(LS);location.reload();}});
+
+// entrada: se já tem cadastro, vai direto pro hub (ex.: voltando de um teste)
+if(st.lead&&st.lead.nome){ $('scHub').classList.remove('hide'); renderHub(); }
+else{ $('scCad').classList.remove('hide'); }
+</script>
+</body>
+</html>
