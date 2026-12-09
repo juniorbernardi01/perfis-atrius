@@ -28,9 +28,9 @@ h1{font-size:25px;margin:0 0 6px;text-align:center}
 .posnum{flex:0 0 34px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-weight:800;font-size:13px;background:#eef1f6;color:var(--muted);border:1.5px solid var(--bd)}
 .optcard{flex:1;border:1.5px solid var(--bd);border-radius:13px;padding:11px 13px;background:#fff;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:grab;user-select:none;touch-action:pan-y}
 .grip{flex:0 0 auto;display:inline-flex;gap:5px;align-items:center;padding:4px 8px;border-radius:9px;color:#b4bcc9;font-size:14px;line-height:1;transition:.12s}
-.optcard:hover .grip{background:#2b3245;color:#e8ecf3}
+.optcard:hover .grip{color:#8a94a6}
 .row-chosen .optcard{box-shadow:0 8px 20px rgba(0,0,0,.14);cursor:grabbing}
-.row-chosen .grip{background:#2b3245;color:#e8ecf3}
+.row-chosen .grip{color:#0F52A0}
 .row-ghost .optcard{opacity:.35;background:var(--accent-weak);border-style:dashed}
 .actions{display:flex;gap:10px;margin-top:14px}
 .btn{padding:14px;border:0;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer}
@@ -45,6 +45,10 @@ hr{border:none;border-top:1px solid var(--bd);margin:14px 0}
 .card-perfil{border:1.5px solid var(--bd);border-radius:14px;padding:14px;text-align:center;font-weight:800;font-size:15px;line-height:1.3}
 .card-perfil .pontuacao{display:block;font-weight:700;color:var(--muted);font-size:13px;margin-top:8px}
 .laudo{margin-top:12px}.laudo h3{font-size:16px;margin:0 0 8px}.laudo p{font-size:14px;margin:8px 0}
+
+.optcard{user-select:none;-webkit-user-select:none;cursor:grab}
+.row-drag{opacity:1!important}
+.row-drag .optcard{box-shadow:0 16px 34px rgba(15,40,80,.22);transform:scale(1.02);cursor:grabbing}
 </style>
 </head>
 
@@ -265,6 +269,8 @@ const grupos = [
 ];
 
 const perfis = ["D","I","S","C"];
+// Fator oficial de cada opção (A,B,C,D) conforme as fórmulas da planilha DISC original
+const MAPA = [["D", "I", "S", "C"], ["C", "I", "S", "D"], ["D", "S", "I", "C"], ["S", "I", "D", "C"], ["I", "D", "S", "C"], ["D", "I", "S", "C"], ["S", "I", "D", "C"], ["D", "I", "C", "S"], ["S", "I", "D", "C"], ["C", "I", "D", "S"], ["C", "D", "S", "I"], ["D", "S", "I", "C"], ["C", "I", "D", "S"], ["D", "I", "S", "C"], ["C", "D", "S", "I"], ["S", "D", "I", "C"], ["C", "S", "I", "D"], ["C", "I", "S", "D"], ["D", "C", "S", "I"], ["D", "C", "S", "I"], ["C", "I", "S", "D"], ["D", "I", "C", "S"], ["I", "D", "S", "C"], ["S", "I", "D", "C"], ["C", "I", "S", "D"], ["S", "I", "D", "C"]];
 
 const descricoesPerfis = {
     D: "Dominante / Executor — \"Fazer e impulsionar o mundo\". Direto, impositivo e trabalhador incansável. É movido por poder, controle, ser o melhor e resultados. Necessidade básica: controle.",
@@ -298,9 +304,9 @@ function carregarGrupo(idx) {
 
     let ordem;
     if (respostas[idx]) {
-        ordem = respostas[idx].map(function(letra){ return { p: letra, t: grupos[idx].o[perfis.indexOf(letra)] }; });
+        ordem = respostas[idx].map(function(letra){ return { p: letra, t: grupos[idx].o[MAPA[idx].indexOf(letra)] }; });
     } else {
-        ordem = perfis.map(function(p, j){ return { p: p, t: grupos[idx].o[j] }; });
+        ordem = MAPA[idx].map(function(p, j){ return { p: p, t: grupos[idx].o[j] }; });
         for (let i = ordem.length - 1; i > 0; i--) { const k = Math.floor(Math.random()*(i+1)); const tmp = ordem[i]; ordem[i] = ordem[k]; ordem[k] = tmp; }
     }
 
@@ -309,14 +315,18 @@ function carregarGrupo(idx) {
         const row = document.createElement("div");
         row.className = "sortrow";
         row.dataset.profile = op.p;
-        row.innerHTML = '<span class="posnum"></span><div class="optcard"><span class="otxt">' + op.t + '</span><span class="grip">↑ ↓</span></div>';
+        row.innerHTML = '<span class="posnum"></span><div class="optcard"><span class="otxt">' + op.t + '</span><span class="grip" aria-hidden="true">⠿</span></div>';
         sortlist.appendChild(row);
     });
     renumerar();
 
     if (!sortable && window.Sortable) {
         sortable = Sortable.create(sortlist, {
-            animation: 160,
+            animation: 220,
+            easing: "cubic-bezier(.2,.8,.2,1)",
+            forceFallback: true,
+            fallbackTolerance: 4,
+            fallbackOnBody: true,
             delay: 120,
             delayOnTouchOnly: true,
             touchStartThreshold: 6,
@@ -405,6 +415,7 @@ function calcular() {
         combinacao: `${top1}-${top2}`
     };
 
+    try{ localStorage.setItem("disc_ultima_resposta", JSON.stringify({quando:new Date().toISOString(), resultado:ultimoResultado, respostas:respostasCruas()})); }catch(e){}
     mostrarResultado();
     enviarEmailResultado();
 }
@@ -473,25 +484,67 @@ function mostrarResultado() {
 
 /* ---------- EMAILJS ---------- */
 
+const LETRAS = "ABCD";
+function respostasCruas(){
+    return respostas.map(function(ord, i){
+        return { q: i+1,
+                 ordem: ord.map(function(f){ return LETRAS[MAPA[i].indexOf(f)]; }).join(" > "),
+                 fatores: ord.join(" > ") };
+    });
+}
+function respostasTexto(){
+    return respostasCruas().map(function(x){ return x.q + ": " + x.ordem + "  (" + x.fatores + ")"; }).join("\n");
+}
+
 function buildDiscHTML(){
     const r = ultimoResultado;
-    const nomes = {D:"Dominante / Executor", I:"Influente / Comunicador", S:"Estável / Planejador", C:"Condescendente / Analítico"};
+    const nomes = {D:"Dominância", I:"Influência", S:"Estabilidade", C:"Cautela"};
     const cores = {D:"#C8102E", I:"#15803d", S:"#0F52A0", C:"#b45309"};
-    function bar(l){
-        const v = r[l]; const w = Math.round(v/104*100);
-        return '<tr><td style="padding:6px 8px;font-weight:700;color:'+cores[l]+';white-space:nowrap;">'+l+' · '+nomes[l]+'</td>'+
-               '<td style="padding:6px 8px;width:100%;"><div style="background:#eef2f7;border-radius:6px;overflow:hidden;"><div style="background:'+cores[l]+';height:14px;width:'+w+'%;"></div></div></td>'+
-               '<td style="padding:6px 8px;font-weight:800;text-align:right;">'+v+'</td></tr>';
+    const MEDIA = 65, AMP = 39;
+    function linha(l){
+        const v = r[l], d = v - MEDIA;
+        let w = Math.round(Math.abs(d)/AMP*100); if (d!==0 && w<4) w = 4; if (w>100) w = 100;
+        const forte = (l===r.top1 || l===r.top2);
+        const esq = d<0 ? '<div style="display:inline-block;height:18px;width:'+w+'%;background:'+cores[l]+';opacity:.55;border-radius:9px 0 0 9px;"></div>' : '';
+        const dir = d>0 ? '<div style="display:inline-block;height:18px;width:'+w+'%;background:'+cores[l]+';border-radius:0 9px 9px 0;"></div>' : '';
+        return '<tr>'+
+          '<td style="padding:7px 8px 7px 0;white-space:nowrap;font-size:13px;'+(forte?'font-weight:800;':'')+'color:'+cores[l]+';">'+l+' · '+nomes[l]+'</td>'+
+          '<td style="width:38%;text-align:right;padding:7px 0;font-size:0;">'+esq+'</td>'+
+          '<td style="width:2px;background:#94a3b8;padding:0;"></td>'+
+          '<td style="width:38%;text-align:left;padding:7px 0;font-size:0;">'+dir+'</td>'+
+          '<td style="padding:7px 0 7px 8px;text-align:right;font-weight:800;font-size:13px;color:#1c2430;">'+v+'</td></tr>';
     }
-    return '<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;">'+
-      '<div style="background:#0F52A0;color:#fff;padding:18px 20px;border-radius:12px 12px 0 0;"><div style="font-size:20px;font-weight:900;">Resultado do Teste DISC</div>'+
-      '<div style="font-size:13px;opacity:.9;margin-top:3px;">'+nomeCompleto()+' · '+dadosCandidato.telefone+' · '+dadosCandidato.email+'</div></div>'+
+    const cruas = respostasCruas();
+    let prova = '';
+    for (let i=0;i<cruas.length;i+=2){
+        const a = cruas[i], b = cruas[i+1];
+        prova += '<tr>'+
+          '<td style="padding:3px 6px;color:#64748b;">'+a.q+'</td><td style="padding:3px 6px;font-family:Consolas,monospace;">'+a.ordem+'</td><td style="padding:3px 10px 3px 6px;color:#94a3b8;font-family:Consolas,monospace;">'+a.fatores+'</td>'+
+          (b ? '<td style="padding:3px 6px;color:#64748b;">'+b.q+'</td><td style="padding:3px 6px;font-family:Consolas,monospace;">'+b.ordem+'</td><td style="padding:3px 6px;color:#94a3b8;font-family:Consolas,monospace;">'+b.fatores+'</td>' : '<td></td><td></td><td></td>')+
+          '</tr>';
+    }
+    return '<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#1c2430;">'+
+      '<div style="background:#0F52A0;color:#fff;padding:18px 20px;border-radius:12px 12px 0 0;">'+
+        '<div style="font-size:20px;font-weight:900;">Resultado do Teste DISC</div>'+
+        '<div style="font-size:13px;opacity:.9;margin-top:3px;">'+nomeCompleto()+' · '+dadosCandidato.telefone+' · '+dadosCandidato.email+'</div></div>'+
       '<div style="border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;padding:18px 20px;">'+
-      '<div style="font-size:16px;font-weight:800;color:#C8102E;margin-bottom:8px;">Perfis principais: '+r.top1+' e '+r.top2+'</div>'+
-      '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px;">'+bar('D')+bar('I')+bar('S')+bar('C')+'</table>'+
-      '<p style="font-size:13px;line-height:1.5;margin:10px 0 2px;"><b>'+r.top1+' – '+nomePerfil(r.top1)+':</b> '+descricoesPerfis[r.top1]+'</p>'+
-      '<p style="font-size:13px;line-height:1.5;margin:8px 0;"><b>'+r.top2+' – '+nomePerfil(r.top2)+':</b> '+descricoesPerfis[r.top2]+'</p>'+
-      '<p style="font-size:11px;color:#94a3b8;margin-top:14px;">Combinação principal: '+r.combinacao+' · Pontuação máxima por fator: 104. Enviado automaticamente pelo formulário.</p>'+
+        '<div style="font-size:13px;color:#64748b;">Combinação principal</div>'+
+        '<div style="font-size:26px;font-weight:900;color:#0F52A0;margin:2px 0 14px;">'+r.top1+'-'+r.top2+
+          ' <span style="font-size:14px;font-weight:700;color:#475569;">'+nomePerfil(r.top1)+' + '+nomePerfil(r.top2)+'</span></div>'+
+        '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">'+
+          '<tr><td></td><td style="text-align:right;font-size:11px;color:#94a3b8;padding:0 10px 4px 0;">◀ abaixo da média</td><td></td>'+
+          '<td style="font-size:11px;color:#94a3b8;padding:0 0 4px 10px;">acima da média ▶</td><td></td></tr>'+
+          linha('D')+linha('I')+linha('S')+linha('C')+
+        '</table>'+
+        '<p style="font-size:11.5px;color:#64748b;margin:8px 0 14px;">A linha do meio é a média (65). Os quatro fatores somam sempre 260: quando um sobe, outro desce. Barra à direita = traço forte; à esquerda = traço menos usado.</p>'+
+        '<p style="font-size:13px;line-height:1.5;margin:10px 0 2px;"><b>'+r.top1+' · '+nomePerfil(r.top1)+':</b> '+descricoesPerfis[r.top1].split(' — ').slice(1).join(' — ')+'</p>'+
+        '<p style="font-size:13px;line-height:1.5;margin:8px 0;"><b>'+r.top2+' · '+nomePerfil(r.top2)+':</b> '+descricoesPerfis[r.top2].split(' — ').slice(1).join(' — ')+'</p>'+
+        '<div style="margin-top:18px;border-top:1px solid #e5e7eb;padding-top:12px;">'+
+          '<div style="font-size:13px;font-weight:800;color:#0F52A0;">Prova real · como a pessoa ordenou</div>'+
+          '<div style="font-size:11px;color:#94a3b8;margin:2px 0 6px;">Pergunta: opções da mais parecida (4 pontos) para a menos parecida (1 ponto). Entre parênteses, o fator de cada opção.</div>'+
+          '<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:11.5px;">'+prova+'</table>'+
+        '</div>'+
+        '<p style="font-size:10.5px;color:#94a3b8;margin-top:14px;">Pontuação por fator: mínimo 26, máximo 104. Cálculo pelo mapa oficial da planilha DISC. Enviado automaticamente.</p>'+
       '</div></div>';
 }
 
@@ -515,6 +568,7 @@ function enviarEmailResultado() {
         top2: r.top2,
         texto_top1: descricoesPerfis[r.top1],
         texto_top2: descricoesPerfis[r.top2],
+        respostas: respostasTexto(),
         corpo_html: buildDiscHTML()
     };
 
