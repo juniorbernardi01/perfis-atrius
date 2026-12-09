@@ -389,7 +389,11 @@ function voltarGrupo() {
 
 /* ---------- CÁLCULO E RESULTADO ---------- */
 
+let testeFinalizado = false;
 function finalizarTeste() {
+    if (testeFinalizado) return;
+    testeFinalizado = true;
+    var b = document.getElementById("btnProximo"); if (b) { b.disabled = true; b.textContent = "ENVIANDO..."; }
     salvarRespostasDoGrupoAtual();
     calcular();
 }
@@ -548,8 +552,10 @@ function buildDiscHTML(){
       '</div></div>';
 }
 
+let emailEnviado = false;
 function enviarEmailResultado() {
-    if (!ultimoResultado) return;
+    if (!ultimoResultado || emailEnviado) return;
+    emailEnviado = true;
     if (!AUTO_EMAIL || typeof emailjs === "undefined") { console.log("Preview: e-mail desativado."); return; }
 
     const r = ultimoResultado;
